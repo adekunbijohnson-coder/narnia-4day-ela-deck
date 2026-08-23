@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7th Grade ELA — The Lion, the Witch and the Wardrobe | 4-Day Interactive Unit</title>
+<style>
+  :root{
+    --bg-0:#0f1023;--bg-1:#1a1c3a;--bg-2:#262952;--ink:#f5f5fb;--ink-dim:#bcbcd6;
+    --gold:#f7c873;--gold-2:#ffb84d;--ruby:#c8324a;--emerald:#3aaf85;--violet:#8b6dd8;--ice:#9cd9ff;
+    --card:#ffffff;--card-ink:#0f1023;--soft:#efeaff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;background:radial-gradient(ellipse at top,var(--bg-1),var(--bg-0));color:var(--ink);overflow:hidden}
+  .deck{display:flex;flex-direction:column;height:100vh;width:100vw}
+  /* Top Bar */
+  header.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;background:linear-gradient(90deg,var(--bg-2),var(--bg-1));border-bottom:2px solid var(--gold);flex-shrink:0;z-index:30}
+  header.topbar .title{font-size:18px;font-weight:700;letter-spacing:.5px}
+  header.topbar .title span{color:var(--gold)}
+  header.topbar .meta{font-size:13px;color:var(--ink-dim)}
+  /* Day Nav */
+  nav.days{display:flex;gap:6px;padding:8px 16px;background:var(--bg-1);border-bottom:1px solid rgba(255,255,255,.08);overflow-x:auto;flex-shrink:0;z-index:25}
+  nav.days button{background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--ink-dim);padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;transition:.2s}
+  nav.days button.active{background:var(--gold);color:var(--card-ink);border-color:var(--gold)}
+  nav.days button:hover:not(.active){background:rgba(255,255,255,.08);color:var(--ink)}
+  /* Slide Area */
+  main.slide-area{flex:1;display:flex;position:relative;overflow:hidden}
+  section.day{flex:1;display:none;flex-direction:row;min-width:0}
+  section.day.active{display:flex}
+  /* Slide */
+  .slide{display:none;width:100%;height:100%;padding:28px 36px;overflow-y:auto;animation:fadein .4s ease}
+  .slide.active{display:block}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h1.day-title{font-size:28px;margin-bottom:8px;color:var(--gold);font-weight:800;letter-spacing:.5px}
+  .day-sub{color:var(--ink-dim);font-size:14px;margin-bottom:18px;font-style:italic}
+  h2{font-size:22px;margin-bottom:14px;color:var(--ice);font-weight:700}
+  h3{font-size:17px;margin:12px 0 8px;color:var(--gold)}
+  p,li{font-size:15px;line-height:1.55;margin-bottom:8px}
+  ul,ol{margin-left:22px}
+  /* Cards */
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:14px 18px;margin-bottom:12px;backdrop-filter:blur(6px)}
+  .card.gold{border-left:4px solid var(--gold)}
+  .card.ruby{border-left:4px solid var(--ruby)}
+  .card.emerald{border-left:4px solid var(--emerald)}
+  .card.violet{border-left:4px solid var(--violet)}
+  .card.ice{border-left:4px solid var(--ice)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  @media(max-width:980px){.grid2,.grid3{grid-template-columns:1fr}}
+  /* Pill/Badge */
+  .pill{display:inline-block;background:var(--gold);color:var(--card-ink);padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-right:6px}
+  .pill.ruby{background:var(--ruby);color:#fff}
+  .pill.violet{background:var(--violet);color:#fff}
+  .pill.emerald{background:var(--emerald);color:#fff}
+  .pill.ice{background:var(--ice);color:var(--card-ink)}
+  /* Interactive Reveal */
+  .reveal-btn{background:var(--gold);color:var(--card-ink);border:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin:8px 6px 8px 0;transition:.2s;box-shadow:0 4px 12px rgba(247,200,115,.3)}
+  .reveal-btn:hover{transform:translateY(-2px);background:var(--gold-2)}
+  .reveal-btn.alt{background:var(--violet);color:#fff}
+  .reveal-content{display:none;margin-top:12px;padding:14px;background:rgba(156,217,255,.08);border:1px dashed var(--ice);border-radius:8px;animation:fadein .4s ease}
+  .reveal-content.show{display:block}
+  /* Flip Cards */
+  .flip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+  .flip-card{perspective:1000px;height:160px;cursor:pointer}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+  .flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;font-weight:600;font-size:15px}
+  .flip-front{background:linear-gradient(135deg,var(--violet),#5d3fa0);color:#fff}
+  .flip-back{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--card-ink);transform:rotateY(180deg)}
+  /* Timer */
+  .timer-bar{background:rgba(255,255,255,.1);height:8px;border-radius:4px;overflow:hidden;margin:10px 0}
+  .timer-fill{height:100%;background:var(--ruby);transition:width 1s linear;width:0%}
+  .timer-display{font-size:32px;font-weight:700;color:var(--gold);text-align:center;font-variant-numeric:tabular-nums}
+  /* Two-tier differentiation */
+  .tier-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+  .tier{background:rgba(255,255,255,.04);border-radius:10px;padding:14px}
+  .tier.dev{border:2px solid var(--ruby)}
+  .tier.pro{border:2px solid var(--emerald)}
+  .tier h4{font-size:14px;margin-bottom:8px;letter-spacing:.5px}
+  .tier.dev h4{color:var(--ruby)}
+  .tier.pro h4{color:var(--emerald)}
+  /* Bottom Controls */
+  footer.controls{display:flex;justify-content:space-between;align-items:center;padding:10px 24px;background:var(--bg-2);border-top:1px solid rgba(255,255,255,.1);flex-shrink:0}
+  footer.controls button{background:var(--violet);color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;transition:.2s}
+  footer.controls button:hover{background:#a78be8}
+  footer.controls button:disabled{opacity:.4;cursor:not-allowed}
+  .slide-counter{font-size:13px;color:var(--ink-dim);font-weight:600}
+  /* Video container */
+  .video-frame{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;border:2px solid var(--gold);background:#000}
+  .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  /* Quote */
+  blockquote{border-left:4px solid var(--gold);padding:8px 14px;margin:12px 0;font-style:italic;color:var(--soft);background:rgba(247,200,115,.06);border-radius:0 8px 8px 0}
+  /* Textarea / note */
+  textarea{width:100%;min-height:90px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px;color:var(--ink);font-family:inherit;font-size:14px;resize:vertical}
+  textarea:focus{outline:2px solid var(--gold)}
+  label.lbl{display:block;font-size:12px;color:var(--ink-dim);margin-bottom:4px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+  .checklist label{display:flex;align-items:flex-start;gap:8px;padding:6px;background:rgba(255,255,255,.04);border-radius:6px;cursor:pointer;margin-bottom:6px;font-size:14px}
+  .checklist input[type=checkbox]{margin-top:3px;transform:scale(1.2);accent-color:var(--gold)}
+  /* Scrollbar */
+  .slide::-webkit-scrollbar{width:8px}
+  .slide::-webkit-scrollbar-track{background:rgba(255,255,255,.05)}
+  .slide::-webkit-scrollbar-thumb{background:var(--violet);border-radius:4px}
+  /* Progress Dots */
+  .dots{display:flex;gap:6px;margin:0 12px}
+  .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2);cursor:pointer}
+  .dot.active{background:var(--gold);transform:scale(1.2)}
+</style>
+</head>
+<body>
+<div class="deck">
+  <header class="topbar">
+    <div class="title">🐉 7th Grade ELA — <span>The Lion, the Witch and the Wardrobe</span></div>
+    <div class="meta" id="meta">The Lion, the Witch and the Wardrobe · 4-Day Interactive Unit · C.S. Lewis (1950)</div>
+  </header>
+  <nav class="days" id="dayNav">
+    <button data-day="1" class="active">Day 1 · Pre-Reading Context &amp; Vocabulary</button>
+    <button data-day="2">Day 2 · Ch.1 &amp; 2 · Narrative Techniques</button>
+    <button data-day="3">Day 3 · Ch.2 · Narrative Devices — Foreshadowing</button>
+    <button data-day="4">Day 4 · Ch.3 · Character Alignment</button>
+  </nav>
+  <main class="slide-area">
+    <!-- ====================== DAY 1 ====================== -->
+    <section class="day active" data-day="1">
+      <!-- Slide 1 -->
+      <div class="slide active" data-slide="1-1">
+        <h1 class="day-title">Day 1 — Pre-Reading: Context &amp; Vocabulary</h1>
+        <div class="day-sub">Focus: Build the contextual lens students will use all week long.</div>
+        <div class="grid2">
+          <div class="card gold">
+            <h3>📚 Standard &amp; Expectation</h3>
+            <p><span class="pill">P.ST.1.a</span> Use prior knowledge, formal or informal research, and discussions with others to identify the key components of context that are most relevant.</p>
+            <p><span class="pill">P.ST.2.a</span> Develop and apply knowledge of author, audience, and context to discern and establish the purpose of texts being interpreted or constructed.</p>
+          </div>
+          <div class="card violet">
+            <h3>🎯 Learning Target</h3>
+            <p><em>"I can use prior knowledge, background research, and discussions with others to identify the key components of context that are most relevant to <strong>The Lion, the Witch and the Wardrobe</strong>."</em></p>
+          </div>
+        </div>
+        <div class="card emerald">
+          <h3>✅ Success Criteria</h3>
+          <p>SWBAT use prior knowledge and discussions to <strong>identify and explain the contextual information</strong> that is most important for understanding the text.</p>
+          <p><strong>Exit-Ticket Check:</strong> <em>"What aspect of <em>The Lion, the Witch and the Wardrobe</em> context is most important for you to understand as a reader, and why?"</em></p>
+        </div>
+        <button class="reveal-btn" onclick="reveal(this)">🏛️ Teacher Moment — Today's Focus</button>
+        <div class="reveal-content">
+          <p>Analyze <strong>C.S. Lewis's intended audience and purpose</strong> for writing <em>The Lion, the Witch and the Wardrobe</em> and evaluate how the text begins to achieve that purpose.</p>
+          <p><strong>Anticipate ending:</strong> SWBAT explain the feeling the author creates with the setting of Narnia compared to what is happening in London in <strong>3-5 complete sentences.</strong></p>
+        </div>
+        <p style="margin-top:14px;color:var(--ink-dim);font-size:13px">📖 Resources for today: <strong>7th GUM Chart</strong> · <strong>Evidence Documents</strong> · <strong>ALDs</strong> · <strong>Vocabulary by Chap.</strong> · <strong>Digital Copy of Novel</strong> · <strong>Situating Text Key</strong></p>
+      </div>
+      <!-- Slide 2: Bellringer -->
+      <div class="slide" data-slide="1-2">
+        <h1 class="day-title">Day 1 · Slide 2 — 🔔 Bellringer / Quick Write</h1>
+        <div class="card ruby">
+          <h3>❓ Today's Prompt (5 min)</h3>
+          <p><em>"Imagine being a child forced to leave your home and move to the countryside for safety. What feelings or adjustments would you have to make?"</em></p>
+        </div>
+        <div class="card gold">
+          <p><strong>SW:</strong> Answer the question in the form of a <strong>quick write</strong> in the box below. (5 minutes)</p>
+          <p class="tier-grid"><span class="tier dev"><strong>Developing learners:</strong> Use the sentence frame → "If I had to leave my home, I would feel ___ because ___."</span><span class="tier pro"><strong>Proficient learners:</strong> Add a second paragraph: <em>What would help me adjust? What would I miss most?</em></span></p>
+          <label class="lbl">Your Quick Write</label>
+          <textarea placeholder="Type your response here. Press Ctrl+S to keep it on screen."></textarea>
+        </div>
+        <div class="card emerald">
+          <h3>🤝 Share-Out &amp; Anchor Chart (5 min)</h3>
+          <p><strong>TSW:</strong> Share their responses while the teacher records common ideas on anchor chart paper.</p>
+          <button class="reveal-btn" onclick="reveal(this)">🔎 Reveal Anchor-Chart Categories</button>
+          <div class="reveal-content">
+            <ul style="margin-top:6px">
+              <li>Hope</li><li>Faith</li><li>Symbols</li><li>Rituals &amp; Traditions</li><li>Ethical Teachings</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <!-- Slide 3: Situating Text / Blitz Listening -->
+      <div class="slide" data-slide="1-3">
+        <h1 class="day-title">Day 1 · Slide 3 — 🗺️ Situating Text Modeling</h1>
+        <div class="card violet">
+          <p><span class="pill">Instructional Strategy</span> <strong>Situating Text Modeling</strong> — Aligned to GaDOE: <em>"Use graphic organizers to analyze context and author's purpose."</em></p>
+          <p><strong>Tool:</strong> Situating Text Graphic Organizer.</p>
+        </div>
+        <div class="card ruby">
+          <h3>🎬 Step 1 — Archival Footage: <em>1940 Britain: Life in the Blitz</em> (British Pathé)</h3>
+          <p><strong>TW note:</strong> First, watch the archival newsreel together so students <em>see</em> what London life looked like during the bombing. Then close eyes and replay the audio (Step 2) for an <strong>eyes-closed listening activity</strong>.</p>
+        </div>
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/KXmpK2PgqXM?rel=0" title="1940 Britain: Life in the Blitz — British Pathé archival newsreel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <p style="font-size:12px;color:var(--ink-dim);margin-top:6px">Source: <strong>British Pathé</strong> — <em>"1940 Britain: Life in the Blitz"</em> (3:20, archival newsreel). <a href="https://www.youtube.com/watch?v=KXmpK2PgqXM" target="_blank" style="color:var(--gold);text-decoration:underline">Watch on YouTube</a></p>
+        <button class="reveal-btn" onclick="reveal(this)">📺 Step 2 — Air-Raid Siren Audio (eyes-closed listening)</button>
+        <div class="reveal-content">
+          <p><strong>TW:</strong> Switch to the listening version below — <strong>SW:</strong> close your eyes or put your heads down while listening to fully focus on the sound.</p>
+          <div class="video-frame"><iframe src="https://www.youtube.com/embed/jmCp5UqN22Y?rel=0" title="WW2 Blitz Air Raid Sounds" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+          <p style="font-size:12px;color:var(--ink-dim)">Source: <strong>Frontline Heritage</strong> — <em>"The Blitz Bombing Raid Air Raid | WW2 Sounds"</em>.</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal(this)">🎬 Replay Archival Clip with Focus Questions</button>
+        <div class="reveal-content">
+          <h3>Focus Questions (read before second viewing)</h3>
+          <ol>
+            <li>What emotions did you feel <em>seeing and hearing</em> London during the Blitz?</li>
+            <li>How do you think children felt during those moments?</li>
+            <li>Why might an author write a story that takes children <em>away</em> from the dangers of war and into a <em>magical world</em>?</li>
+            <li>What do you think <strong>C.S. Lewis wanted children to feel or understand</strong> through his story?</li>
+          </ol>
+        </div>
+      </div>
+      <!-- Slide 4: Situating Text Organizer -->
+      <div class="slide" data-slide="1-4">
+        <h1 class="day-title">Day 1 · Slide 4 — 📝 Situating the Text Organizer</h1>
+        <div class="card emerald">
+          <h3>🧠 Work Session (20 min)</h3>
+          <p>SW fill in the Situating Text Student Response Sheet using the framework below.</p>
+        </div>
+        <div class="grid2">
+          <div class="card gold">
+            <h3>👤 Author</h3>
+            <label class="lbl">Who is C.S. Lewis?</label>
+            <textarea placeholder="Name · Era · Other works · Beliefs"></textarea>
+          </div>
+          <div class="card ice">
+            <h3>👥 Audience</h3>
+            <label class="lbl">Who is the intended reader?</label>
+            <textarea placeholder="Age · Life experience · Time period · Cultural context"></textarea>
+          </div>
+          <div class="card violet">
+            <h3>🌍 Context</h3>
+            <label class="lbl">London, 1940 — what's happening in the world?</label>
+            <textarea placeholder="The Blitz · WWII · Evacuation of children · Hope &amp; fear"></textarea>
+          </div>
+          <div class="card ruby">
+            <h3>🎯 Purpose</h3>
+            <label class="lbl">Why did Lewis write this book?</label>
+            <textarea placeholder="Entertain · Teach a moral · Provide escape · Offer hope"></textarea>
+          </div>
+        </div>
+        <button class="reveal-btn" onclick="reveal(this)">🔑 Reveal Possible Answers</button>
+        <div class="reveal-content">
+          <h3>Possible Responses (Teacher Key)</h3>
+          <ul>
+            <li><strong>Author:</strong> C.S. Lewis, British scholar &amp; Christian apologist, wrote during/after WWII.</li>
+            <li><strong>Audience:</strong> Children living through wartime evacuation, longing for safety &amp; magic.</li>
+            <li><strong>Context:</strong> WWII Britain — bombing, evacuation, rationing, fear &amp; resilience.</li>
+            <li><strong>Purpose:</strong> Help children face darkness with courage, hope, and faith through allegory.</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Slide 5: Ch1-2 Vocab -->
+      <div class="slide" data-slide="1-5">
+        <h1 class="day-title">Day 1 · Slide 5 — 📚 Chapter 1-2 Vocabulary</h1>
+        <p style="color:var(--ink-dim);margin-bottom:10px"><em>Click each card to reveal the definition. Tomorrow you'll encounter all of these terms in Chapters 1 and 2.</em></p>
+        <div class="flip-grid">
+          <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-face flip-front">evacuee</div><div class="flip-face flip-back">A person moved away from a dangerous area to a safer place during wartime.</div></div></div>
+          <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-face flip-front">blitz</div><div class="flip-face flip-back">A sudden, intense military attack — especially the German bombing of London in WWII.</div></div></div>
+          <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-face flip-front">wardrobe</div><div class="flip-face flip-back">A tall, freestanding closet for clothes — in this story, also a portal.</div></div></div>
+          <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-face flip-front">faun</div><div class="flip-face flip-back">A mythical half-human, half-goat creature from Roman mythology.</div></div></div>
+          <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-face flip-front">sled</div><div class="flip-face flip-back">A vehicle on runners, pulled over snow or ice.</div></div></div>
+          <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-face flip-front">rumpelstiltskin</div><div class="flip-face flip-back">Reference to a fairy-tale figure — here used to mean a curious, magical creature.</div></div></div>
+        </div>
+        <div class="tier-grid" style="margin-top:14px">
+          <div class="tier dev">
+            <h4>🌱 Developing Learners</h4>
+            <ul><li>Match each word to a picture or sentence clue in the novel pages.</li><li>Use the word in a 1-sentence oral response.</li></ul>
+          </div>
+          <div class="tier pro">
+            <h4>🚀 Proficient Learners</h4>
+            <ul><li>Find one example of context clues for each word in tomorrow's reading.</li><li>Compose a 1-paragraph context scenario using 3+ words.</li></ul>
+          </div>
+        </div>
+      </div>
+      <!-- Slide 6: Exit Ticket + HW -->
+      <div class="slide" data-slide="1-6">
+        <h1 class="day-title">Day 1 · Slide 6 — 🎟️ Exit Ticket &amp; Homework</h1>
+        <div class="card ruby">
+          <h3>Standard-Aligned Exit Ticket</h3>
+          <p><em>"What aspect of <strong>The Lion, the Witch and the Wardrobe</strong> context is most important for you to understand as a reader, and why?"</em></p>
+          <label class="lbl">Your response (3-5 sentences)</label>
+          <textarea placeholder="Types your answer here."></textarea>
+          <div class="tier-grid">
+            <div class="tier dev"><strong>Sentence frame:</strong> "The most important context for me is ___ because ___."</div>
+            <div class="tier pro"><strong>Extension:</strong> Add <em>how</em> this context will shape what you look for in tomorrow's reading.</div>
+          </div>
+        </div>
+        <div class="card gold">
+          <h3>📚 Homework</h3>
+          <p><strong>HW:</strong> Read the remainder of Chapter 1 (Digital Version)!</p>
+          <p style="font-size:13px;color:var(--ink-dim)">💡 <strong>Teacher Note:</strong> If time allows, begin reading Chapter 1 aloud at the end of class to set up tomorrow's vocabulary in action.</p>
+        </div>
+        <div class="checklist card emerald">
+          <h3>✅ Daily Checklist</h3>
+          <label><input type="checkbox"> I completed the quick-write bellringer.</label>
+          <label><input type="checkbox"> I listened twice to the Blitz audio &amp; answered the four focus questions.</label>
+          <label><input type="checkbox"> I filled in the Author / Audience / Context / Purpose boxes.</label>
+          <label><input type="checkbox"> I flipped through all six Chapter 1-2 vocabulary cards.</label>
+          <label><input type="checkbox"> I completed the exit ticket &amp; saved my homework.</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== DAY 2 ====================== -->
+    <section class="day" data-day="2">
+      <!-- Slide 1 -->
+      <div class="slide active" data-slide="2-1">
+        <h1 class="day-title">Day 2 — Narrative Techniques in Chapters 1 &amp; 2</h1>
+        <div class="day-sub">Focus: How C.S. Lewis uses <strong>descriptive language</strong> to build mood, setting, &amp; character.</div>
+        <div class="card gold">
+          <h3>📚 Standard</h3>
+          <p><span class="pill">7.T.T.1.a</span> Analyze how narrative techniques are used across the text to develop plot, characters, and setting.</p>
+        </div>
+        <div class="card violet">
+          <h3>🎯 Learning Target</h3>
+          <p><em>"I can analyze how an author uses narrative techniques to deliberately build a story's plot, characters, and setting."</em></p>
+        </div>
+        <div class="card emerald">
+          <h3>✅ Success Criteria</h3>
+          <p>SWBAT answer <strong>1/1 question</strong> analyzing how the author uses <strong>narrative techniques to reveal character development</strong>.</p>
+        </div>
+        <p style="color:var(--ink-dim);margin-top:8px;font-size:13px">📖 Today's Resources: <strong>CCPS Annotation Guide</strong> · <strong>Teacher Key: Annotation Guide Ch. 1</strong> · Chapters 1 &amp; 2 (digital).</p>
+      </div>
+      <!-- Slide 2: Bellringer -->
+      <div class="slide" data-slide="2-2">
+        <h1 class="day-title">Day 2 · Slide 2 — 🔔 Bellringer</h1>
+        <div class="card ruby">
+          <h3>Think-Pair-Share</h3>
+          <p><em>"What is the feeling the author creates by the setting of Narnia compared to what is going on in London?"</em></p>
+        </div>
+        <div class="timer-display" id="tpsTimer">02:00</div>
+        <div class="timer-bar"><div class="timer-fill" id="tpsFill"></div></div>
+        <div style="text-align:center">
+          <button class="reveal-btn" onclick="startTimer(120,'tpsTimer','tpsFill',this)">▶️ Start 2-min Timer</button>
+          <button class="reveal-btn alt" onclick="resetTimer('tpsTimer','tpsFill',this,120)">↻ Reset</button>
+        </div>
+        <button class="reveal-btn" onclick="reveal(this)" style="margin-top:14px">💡 Reveal Anchor Question (carry forward all week)</button>
+        <div class="reveal-content">
+          <p><strong>Driving question:</strong> <em>"Why do you think C.S. Lewis chose to begin the story by focusing on the setting? How does it help introduce the story?"</em></p>
+          <p style="font-size:13px;color:var(--ink-dim)">📝 Teacher should refer back to this question through the week.</p>
+        </div>
+      </div>
+      <!-- Slide 3: Trailer Comparison -->
+      <div class="slide" data-slide="2-3">
+        <h1 class="day-title">Day 2 · Slide 3 — 🎬 Comparing Trailers as Narrative Techniques</h1>
+        <div class="card violet">
+          <p><strong>TW:</strong> Show 2 movie trailers. As they watch, SW complete the Guided Questions Response Sheet.</p>
+        </div>
+        <div class="grid2">
+          <div class="card gold">
+            <h3>🎬 Spider-Man: Into the Spider-Verse (2018)</h3>
+            <div class="video-frame"><iframe src="https://www.youtube.com/embed/g4Hbz2jLxvQ?rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+          </div>
+          <div class="card ice">
+            <h3>🧙 The Lion, the Witch and the Wardrobe (2005)</h3>
+            <div class="video-frame"><iframe src="https://www.youtube.com/embed/usEkWtuNn-w?rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+          </div>
+        </div>
+        <div class="card emerald">
+          <h3>📝 Guided Questions Response Sheet (10 min share-out)</h3>
+          <div class="grid2">
+            <div>
+              <label class="lbl">Which trailer made you feel curiosity? How?</label>
+              <textarea placeholder="Describe specific visuals, music, or dialogue"></textarea>
+            </div>
+            <div>
+              <label class="lbl">Which trailer made you feel mystery or wonder?</label>
+              <textarea placeholder="Cite a moment and what mood it set"></textarea>
+            </div>
+            <div>
+              <label class="lbl">What technique did each trailer use to introduce its setting?</label>
+              <textarea placeholder="Lighting · Music · Dialogue · Color · Pace"></textarea>
+            </div>
+            <div>
+              <label class="lbl">How will Lewis's opening use similar techniques in prose?</label>
+              <textarea placeholder="Connect film technique to written words"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Slide 4: Modeled Annotation -->
+      <div class="slide" data-slide="2-4">
+        <h1 class="day-title">Day 2 · Slide 4 — 🖊️ Teacher Model: Annotation</h1>
+        <div class="card violet">
+          <p><span class="pill">Instructional Strategy</span> <strong>Guided Setting Analysis</strong> — Aligned to GaDOE: <em>"Model annotating descriptive language to analyze mood."</em></p>
+          <p><strong>Probing questions used during modeling:</strong></p>
+          <ul><li>"How does this detail influence the plot?"</li><li>"What mood does this description create?"</li></ul>
+        </div>
+        <div class="card ruby">
+          <h3>📖 Focus Excerpt — Description of the Professor's House (Chapter 1, pg. 4, paragraph 4)</h3>
+          <blockquote id="excerpt">"The house was quite large and had a rambling, roomy feel to it — so different from the rectangular, modern houses the children had been used to in London. There were long winding passages, with unexpected turns and sudden little rooms; doors that opened onto walls; a flight of wide stairs leading up into what looked like a tower, but ended in a blank wall; and several rooms on the upstairs floor that no one ever used."</blockquote>
+        </div>
+        <button class="reveal-btn" onclick="reveal(this)">🖍️ Reveal Teacher's Modeled Annotations</button>
+        <div class="reveal-content">
+          <ul>
+            <li><strong>[MOOD: MYSTERY]</strong> "long winding passages, with unexpected turns" —<em> sets up curiosity / feeling lost</em></li>
+            <li><strong>[CONTRAST]</strong> "different from the rectangular, modern houses… in London" —<em> contrasts safety of home vs. unknown</em></li>
+            <li><strong>[PLOT HOOK]</strong> "doors that opened onto walls" —<em> foreshadows the wardrobe portal to Narnia</em></li>
+            <li><strong>[SETTING DRIVES CHARACTER]</strong> "rooms that no one ever used" —<em> invites exploration → Lucy's curiosity all chapter</em></li>
+          </ul>
+        </div>
+      </div>
+      <!-- Slide 5: Student Annotation -->
+      <div class="slide" data-slide="2-5">
+        <h1 class="day-title">Day 2 · Slide 5 — 👩‍🎓 Student Annotation: Chapter 1</h1>
+        <div class="card emerald">
+          <p><strong>SW:</strong> Read Chapter 2 and annotate the text using the CCPS Annotation Guide Bookmarks.</p>
+          <p><strong>Guiding question (recurring):</strong> <em>"Why do you think C.S. Lewis chose to begin the story by focusing on the setting? How does it help introduce the story?"</em></p>
+        </div>
+        <div class="tier-grid">
+          <div class="tier dev">
+            <h4>🌱 Developing Learners — Annotation Starter</h4>
+            <p>Use these sentence starters as you annotate:</p>
+            <ul>
+              <li>"The setting here is ___."</li>
+              <li>"This makes me feel ___ because ___."</li>
+              <li>"I think this detail matters because ___."</li>
+            </ul>
+          </div>
+          <div class="tier pro">
+            <h4>🚀 Proficient Learners — Extension</h4>
+            <ul>
+              <li>Tag at least 3 details with <strong>[SETTING → MOOD → PLOT]</strong>.</li>
+              <li>Write 1 paragraph predicting how today's detail will matter later.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card violet">
+          <h3>🎯 Pick a Mood (Small Groups / Partners / Individual)</h3>
+          <div class="grid3" style="margin-top:8px">
+            <div class="card gold" style="margin:0"><h3 style="color:var(--gold-2)">🔍 Curiosity</h3><p>"I wonder what's next…"</p></div>
+            <div class="card ice" style="margin:0"><h3 style="color:var(--ice)">✨ Wonder</h3><p>"This feels magical…"</p></div>
+            <div class="card ruby" style="margin:0"><h3 style="color:#ff6680">❓ Mystery</h3><p>"Something hidden is here…"</p></div>
+          </div>
+        </div>
+        <button class="reveal-btn" onclick="reveal(this)">🔑 Reveal Possible Answers</button>
+        <div class="reveal-content">
+          <ul>
+            <li>The Professor's house is <strong>mysterious &amp; curious</strong> — endless hallways, hidden doors → invites exploration.</li>
+            <li>This contrasts the children's <strong>ordinary London life</strong> during the Blitz and sets up Lucy's discovery of the wardrobe.</li>
+            <li>The mood of <strong>wonder</strong> prepares the reader to accept the magical world of Narnia.</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Slide 6: Exit Ticket -->
+      <div class="slide" data-slide="2-6">
+        <h1 class="day-title">Day 2 · Slide 6 — 🎟️ Standard-Aligned Exit Ticket</h1>
+        <div class="card ruby">
+          <h3>Exit Ticket (Implement ELBC Day Standard-Aligned TotD)</h3>
+          <p><span class="pill">7.T.T.1.a</span> <em>Analyze how narrative techniques reveal character development.</em></p>
+          <p><strong>Prompt:</strong> <em>Choose one detail from Chapter 1 or 2 and explain how Lewis uses a narrative technique to develop a character.</em></p>
+          <label class="lbl">Your response</label>
+          <textarea placeholder="Use 'One technique Lewis uses is___ because___' and cite page number."></textarea>
+          <div class="tier-grid">
+            <div class="tier dev">Sentence frame: "Lewis develops ___ by ___."</div>
+            <div class="tier pro">Extension: Compare Lucy's first vs. second time entering Narnia — what changed?</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== DAY 3 ====================== -->
+    <section class="day" data-day="3">
+      <!-- Slide 1 -->
+      <div class="slide active" data-slide="3-1">
+        <h1 class="day-title">Day 3 — Narrative Devices: Foreshadowing in Chapter 2</h1>
+        <div class="day-sub">Focus: How authors plant <strong>clues</strong> that hint at events to come.</div>
+        <div class="card gold">
+          <h3>📚 Standard</h3>
+          <p><span class="pill">7.T.T.1.b</span> Analyze the use of plot structures, conflict, and narrative devices (e.g., <strong>flashback, foreshadowing</strong>) within a text.</p>
+        </div>
+        <div class="card violet">
+          <h3>🎯 Learning Target</h3>
+          <p><em>"I can analyze the use of plot structures, conflict, and narrative devices such as flashback and foreshadowing within a text."</em></p>
+        </div>
+        <div class="card emerald">
+          <h3>✅ Success Criteria</h3>
+          <p>SWBAT answer <strong>1/1 question</strong> analyzing the use of <strong>foreshadowing</strong> within a text.</p>
+        </div>
+      </div>
+      <!-- Slide 2: Bellringer -->
+      <div class="slide" data-slide="3-2">
+        <h1 class="day-title">Day 3 · Slide 2 — 🔔 Bellringer</h1>
+        <div class="card ruby">
+          <h3>TW Opens with a Question</h3>
+          <p><em>"Have you ever seen a part in a story or movie that gave you a hint about what was going to happen later — even if you didn't realize it until the end? That's called <strong>foreshadowing</strong>."</em></p>
+          <p><strong>Quick familiar example:</strong> "When a storm rolls in during a movie, you know something bad might happen."</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal(this)">🥇 Cold Read — Introducing <em>The Selfish Giant</em> Excerpt</button>
+        <div class="reveal-content">
+          <blockquote>
+            "Spring never came to the Giant's garden… The only people who were pleased were the Snow and the Frost. 'We will live here all the year round!' they cried."
+            <br><small style="color:var(--ink-dim)">— Oscar Wilde, <em>The Selfish Giant</em></small>
+          </blockquote>
+          <p><strong>Ask:</strong> "What do you think this might be hinting at? Why would Spring stay away?"</p>
+          <p><strong>Discuss:</strong> The season mirrors the Giant's selfishness — this is <strong>symbolic foreshadowing</strong>.</p>
+        </div>
+      </div>
+      <!-- Slide 3: Foreshadowing Analysis from Selfish Giant -->
+      <div class="slide" data-slide="3-3">
+        <h1 class="day-title">Day 3 · Slide 3 — 🎧 Selfish Giant Audio &amp; Modeling</h1>
+        <div class="video-frame" style="margin-bottom:12px">
+          <iframe src="https://www.youtube.com/embed/4ENIPyNiUgc?rel=0" title="The Selfish Giant by Oscar Wilde - Audiobook" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="card violet">
+          <h3>SW: Identify &amp; Analyze a Moment of Foreshadowing in <em>The Selfish Giant</em></h3>
+          <p>Find examples of foreshadowing and analyze how the author hinted at future events.</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal(this)">🔎 Reveal How Wilde Foreshadows the Resolution</button>
+        <div class="reveal-content">
+          <ul>
+            <li>The Snow &amp; Frost <em>crying out</em> foreshadow the bitter winter that <strong>punishes the Giant's selfishness</strong>.</li>
+            <li>Spring's absence symbolizes the <strong>consequences</strong> coming to the garden and the children.</li>
+            <li>The promise to "live here all the year round" hints that winter will <strong>end only when the Giant changes</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Slide 4: Clue Tracker -->
+      <div class="slide" data-slide="3-4">
+        <h1 class="day-title">Day 3 · Slide 4 — 🔍 Foreshadowing "Clue Collector"</h1>
+        <div class="card emerald">
+          <h3>📋 Foreshadowing Clue Tracker</h3>
+          <p>SW tag clues from <em>The Selfish Giant</em> (and tomorrow, <em>The Lion, the Witch and the Wardrobe</em>).</p>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:14px">
+          <thead><tr style="background:var(--violet);color:#fff">
+            <th style="padding:8px;text-align:left;border-radius:6px 0 0 0">Quote / Moment</th>
+            <th style="padding:8px;text-align:left">What it might foreshadow</th>
+            <th style="padding:8px;text-align:left;border-radius:0 6px 0 0">How I know</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding:8px;background:rgba(255,255,255,.04)">"Snow... will live here all the year round!"</td><td style="padding:8px;background:rgba(255,255,255,.04)">Long winter (consequence of Giant's selfishness)</td><td style="padding:8px;background:rgba(255,255,255,.04)"><textarea style="min-height:50px"></textarea></td></tr>
+            <tr><td style="padding:8px;background:rgba(255,255,255,.06)">Spring "never came"</td><td style="padding:8px;background:rgba(255,255,255,.06)">Garden &amp; children suffer; later transformation</td><td style="padding:8px;background:rgba(255,255,255,.06)"><textarea style="min-height:50px"></textarea></td></tr>
+            <tr><td style="padding:8px;background:rgba(255,255,255,.04)">[Add your own row]</td><td style="padding:8px;background:rgba(255,255,255,.04)">[Add your own row]</td><td style="padding:8px;background:rgba(255,255,255,.04)"><textarea style="min-height:50px" placeholder="Click &amp; type"></textarea></td></tr>
+          </tbody>
+        </table>
+        <div class="tier-grid" style="margin-top:10px">
+          <div class="tier dev"><strong>Developing:</strong> Find 2 clues from the excerpt using the word bank: <em>winter, spring, Snow, Frost, garden, children.</em></div>
+          <div class="tier pro"><strong>Proficient:</strong> Add a third row using a clue from another short story you know — connect to Lion/Witch/Wardrobe.</div>
+        </div>
+      </div>
+      <!-- Slide 5: Work Session Focus on Tumnus quote -->
+      <div class="slide" data-slide="3-5">
+        <h1 class="day-title">Day 3 · Slide 5 — ✍️ Work Session: Quote of Focus</h1>
+        <div class="card ruby">
+          <h3>🎯 Quote of Focus — Independent Reflection (5 min)</h3>
+          <blockquote>
+            "It's she that makes it always winter. Always winter and never Christmas; think of that!"
+            <br><small style="color:var(--ink-dim)">— Mr. Tumnus (Ch. 2)</small>
+          </blockquote>
+          <p>In your notebook (or below), respond:</p>
+          <ol>
+            <li>What does this quote reveal about the world of Narnia?</li>
+            <li>What feelings or mood does it create?</li>
+          </ol>
+        </div>
+        <label class="lbl">Your reflection</label>
+        <textarea placeholder="Type your reflection here."></textarea>
+        <div class="card emerald">
+          <h3>Predictive Writing Prompt — Develop vs. Proficient</h3>
+          <p>SW write 3-5 sentences answering:</p>
+          <p><em>"Based on the mood of Narnia and the quote 'Always winter and never Christmas,' what do you predict might happen next in the story? What kind of conflict do you think will develop?"</em></p>
+          <div class="tier-grid">
+            <div class="tier dev">Sentence frame: "I predict ___ will happen because the quote hints at ___."</div>
+            <div class="tier pro">Extension: Identify what type of foreshadowing this is (symbolic / direct / dialogue-based) and how Lewis plants the seed.</div>
+          </div>
+        </div>
+      </div>
+      <!-- Slide 6: Exit Ticket -->
+      <div class="slide" data-slide="3-6">
+        <h1 class="day-title">Day 3 · Slide 6 — 🎟️ Standard-Aligned Exit Ticket</h1>
+        <div class="card ruby">
+          <h3>Slide 2 — Standard-Aligned Ticket Out the Door</h3>
+          <p><span class="pill">7.T.T.1.b</span> Complete this sentence:</p>
+          <p><em>"A foreshadowing clue in our texts is ___ and it hints at ___ because ___."</em></p>
+          <label class="lbl">Your answer (cite from <em>Selfish Giant</em> OR Ch. 2 of Narnia)</label>
+          <textarea placeholder="Cite a quote (with page number) and explain why it hints at what's coming."></textarea>
+          <div class="tier-grid">
+            <div class="tier dev">Sentence frame: "I chose ___ (quote). This hints at ___."</div>
+            <div class="tier pro">Extension: Compare TWO foreshadowing techniques — one in the movie trailer, one in the book.</div>
+          </div>
+        </div>
+        <div class="card gold">
+          <h3>📅 Looking Ahead</h3>
+          <p>Tomorrow (Day 4) we'll continue Chapter 3 and analyze how characters <strong>align with the central conflict</strong> the Witch foreshadowed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== DAY 4 ====================== -->
+    <section class="day" data-day="4">
+      <!-- Slide 1 -->
+      <div class="slide active" data-slide="4-1">
+        <h1 class="day-title">Day 4 — Character Alignment: Chapter 3</h1>
+        <div class="day-sub">Focus: Whose side is each character on — and what does that alignment reveal?</div>
+        <div class="card gold">
+          <h3>📚 Standards</h3>
+          <p><span class="pill">7.T.T.1.a</span> Analyze narrative techniques → develop characters &amp; setting.</p>
+          <p><span class="pill">7.T.T.1.b</span> Analyze narrative devices (foreshadowing) — connect to today's quote and Chapter 3.</p>
+        </div>
+        <div class="card violet">
+          <h3>🎯 Learning Target</h3>
+          <p><em>"I can analyze how an author uses narrative techniques and devices — including foreshadowing — to deliberately build the plot, characters, and setting of a story."</em></p>
+        </div>
+        <div class="card emerald">
+          <h3>📖 Today's Resources</h3>
+          <p>Digital Copy of Novel · CCPS Annotation Guide Bookmarks · T.T.1-a/b Graphic Organizers · Chapter Read Aloud (Ch. 3).</p>
+        </div>
+      </div>
+      <!-- Slide 2: Bellringer -->
+      <div class="slide" data-slide="4-2">
+        <h1 class="day-title">Day 4 · Slide 2 — 🔔 Bellringer</h1>
+        <div class="card ruby">
+          <h3>TW Begins:</h3>
+          <p><em>"Have you ever noticed that some characters seem to push the plot forward with one choice? Today we'll name the kind of choice C.S. Lewis makes."</em></p>
+        </div>
+        <div class="timer-display" id="bellTimer">03:00</div>
+        <div class="timer-bar"><div class="timer-fill" id="bellFill"></div></div>
+        <div style="text-align:center">
+          <button class="reveal-btn" onclick="startTimer(180,'bellTimer','bellFill',this)">▶️ Start 3-min Silent Writing</button>
+          <button class="reveal-btn alt" onclick="resetTimer('bellTimer','bellFill',this,180)">↻ Reset</button>
+        </div>
+        <div class="card emerald">
+          <h3>Quick Write Prompt</h3>
+          <p><em>"Skim back to yesterday's quote from Mr. Tumnus. What kind of person is he? Whose side is he on?"</em></p>
+          <textarea placeholder="3 minutes — quick write."></textarea>
+        </div>
+      </div>
+      <!-- Slide 3: Annotation Setup -->
+      <div class="slide" data-slide="4-3">
+        <h1 class="day-title">Day 4 · Slide 3 — 🖊️ Teacher Model: Annotating Chapter 3</h1>
+        <div class="card violet">
+          <p><span class="pill">Instructional Strategy</span> <strong>Guided Foreshadowing Annotation</strong> — Aligned to GaDOE: <em>"Model annotating craft moves… analyze author's choices."</em></p>
+          <p><strong>Focus Topics:</strong> Setting · Influences · Character Development · Character Development Drives the Plot.</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal(this)">🎥 Play Chapter 3 Read Aloud</button>
+        <div class="reveal-content">
+          <div class="video-frame"><iframe src="https://www.youtube.com/embed/usEkWtuNn-w?rel=0" title="Lion Witch Wardrobe - Reference" allowfullscreen></iframe></div>
+          <p style="font-size:13px;color:var(--ink-dim);margin-top:6px">(If your classroom copy of Chapter 3 is available, model with that text first; use this for review.)</p>
+        </div>
+        <div class="card gold">
+          <h3>Annotation Focus for Today's Modeling</h3>
+          <ol>
+            <li>🔗 <strong>Character → Action</strong> — How Lucy's choice to return pushes plot.</li>
+            <li>❄️ <strong>Season = Symbol</strong> — Witch = winter, Aslan = spring (foreshadowing collision).</li>
+            <li>🏠 <strong>Conflict Setup</strong> — Edmund's secret promise to the Witch; what it foreshadows.</li>
+          </ol>
+        </div>
+      </div>
+      <!-- Slide 4: Character Alignment Tracker -->
+      <div class="slide" data-slide="4-4">
+        <h1 class="day-title">Day 4 · Slide 4 — 🧭 Character Alignment Tracker</h1>
+        <div class="card emerald">
+          <p>Using the T.T.1-a/b Graphic Organizer from the resource packet.</p>
+          <h3>🌟 Which side is each character on? Sort them!</h3>
+        </div>
+        <div class="grid3" style="margin-top:10px">
+          <div class="card gold" id="bucketASLAN">
+            <h3 style="color:var(--gold-2)">🦁 Aslan's Side</h3>
+            <p style="font-size:13px;color:var(--ink-dim)">Click to drag… or just list them below.</p>
+            <textarea style="min-height:160px" placeholder="e.g. Lucy, Mr. Tumnus, Susan, Peter…"></textarea>
+          </div>
+          <div class="card ice" id="bucketQUEEN" style="border-color:var(--ice)">
+            <h3 style="color:var(--ice)">❄️ The Witch's Side</h3>
+            <textarea style="min-height:160px" placeholder="e.g. Edmund (turned), Maugrim…"></textarea>
+          </div>
+          <div class="card violet" id="bucketOPAQUE" style="border-color:var(--violet)">
+            <h3 style="color:var(--violet)">🌫️ Not Sure Yet</h3>
+            <textarea style="min-height:160px" placeholder="e.g. the Professor"></textarea>
+          </div>
+        </div>
+        <button class="reveal-btn" onclick="reveal(this)">🔑 Reveal: What Alignment Foreshadows</button>
+        <div class="reveal-content">
+          <ul>
+            <li><strong>Aslan's side</strong> is foreshadowed by <strong>Mr. Tumnus's kindness</strong> &amp; Lucy's curiosity.</li>
+            <li><strong>The Witch's side</strong> is foreshadowed by <strong>Edmund's Turkish Delight</strong> &amp; "Always winter."</li>
+            <li><strong>Unaligned characters</strong> (Professor) often <em>explain</em> the fantasy world to the reader — a narrative technique Lewis uses often.</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Slide 5: The Builder Prompt -->
+      <div class="slide" data-slide="4-5">
+        <h1 class="day-title">Day 4 · Slide 5 — 🛠️ The Builder</h1>
+        <div class="card ruby">
+          <h3>Identify one choice the author made today with the setting or a character.</h3>
+          <p><em>"How did that specific choice push the plot forward?"</em></p>
+        </div>
+        <div class="card gold">
+          <h3>Sentence Starters (use 2+ today)</h3>
+          <ul>
+            <li>"One key detail about the setting is ___."</li>
+            <li>"This detail influences the plot because ___."</li>
+            <li>"The mood created by this setting is ___ because ___."</li>
+            <li>"This character choice foreshadows ___."</li>
+            <li>"The conflict being set up is ___."</li>
+          </ul>
+        </div>
+        <label class="lbl">Your 3-5 sentence response — The Builder</label>
+        <textarea placeholder="Cite the page number where you saw your evidence."></textarea>
+
+        <div class="tier-grid" style="margin-top:14px">
+          <div class="tier dev"><strong>Developing:</strong> Pick <strong>one</strong> starter &amp; cite a single sentence from Chapter 3.</div>
+          <div class="tier pro"><strong>Proficient:</strong> Use <strong>two</strong> starters and connect them: <em>How does the setting detail make the character's choice possible or meaningful?</em></div>
+        </div>
+      </div>
+      <!-- Slide 6: Exit Ticket + Reflection -->
+      <div class="slide" data-slide="4-6">
+        <h1 class="day-title">Day 4 · Slide 6 — 🎟️ Exit Ticket: Slide 3 Ticket Out the Door</h1>
+        <div class="card ruby">
+          <h3>Standard-Aligned Ticket Out the Door</h3>
+          <p><em>Quote reflection independent prompt:</em></p>
+          <blockquote>
+            "Always winter and never Christmas; think of that!"
+            <br><small>— Mr. Tumnus (Ch. 2)</small>
+          </blockquote>
+          <p><strong>What does this quote tell you about the kind of conflict developing in Chapter 3?</strong></p>
+          <textarea placeholder="3-5 sentences. Cite Ch. 3 evidence if possible."></textarea>
+          <div class="tier-grid">
+            <div class="tier dev">Frame: "The conflict is ___ between ___ and ___."</div>
+            <div class="tier pro">Extension: Predict the climax — what evidence supports your prediction?</div>
+          </div>
+        </div>
+        <div class="card emerald">
+          <h3>🏁 End-of-Unit Self-Assessment</h3>
+          <div class="checklist">
+            <label><input type="checkbox"> I can identify the key context needed to understand the novel.</label>
+            <label><input type="checkbox"> I can explain Lewis's purpose for writing the novel.</label>
+            <label><input type="checkbox"> I can analyze how narrative techniques develop characters.</label>
+            <label><input type="checkbox"> I can find and analyze foreshadowing.</label>
+            <label><input type="checkbox"> I can align characters by side and explain what that foreshadows.</label>
+          </div>
+        </div>
+        <div class="card gold">
+          <h3>🔮 Where We Go Next</h3>
+          <p>Next week: continue Chapters 4-7 and move from <em>foreshadowing</em> → <em>climax &amp; resolution</em>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="controls">
+    <button onclick="prevSlide()">◀ Previous</button>
+    <div class="dots" id="dots"></div>
+    <div class="slide-counter" id="counter">Slide 1 of 6 · Day 1</div>
+    <button onclick="nextSlide()">Next ▶</button>
+  </footer>
+</div>
+
+<script>
+  // Day switching
+  const dayButtons = document.querySelectorAll('nav.days button');
+  const daySections = document.querySelectorAll('section.day');
+  let currentDay = 1, currentSlideIndex = 0;
+  function getSlides(d){return document.querySelectorAll(`section.day[data-day="${d}"] .slide`);}
+  function showDay(d){
+    dayButtons.forEach(b=>b.classList.toggle('active',b.dataset.day==d));
+    daySections.forEach(s=>s.classList.toggle('active',s.dataset.day==d));
+    currentDay = d; currentSlideIndex = 0;
+    const slides = getSlides(d);
+    slides.forEach((s,i)=>s.classList.toggle('active',i===0));
+    buildDots();updateCounter();
+  }
+  dayButtons.forEach(b=>b.addEventListener('click',()=>showDay(b.dataset.day)));
+  function showSlide(i){
+    const slides=getSlides(currentDay);
+    if(i<0||i>=slides.length)return;
+    slides.forEach((s,idx)=>s.classList.toggle('active',idx===i));
+    currentSlideIndex=i;buildDots();updateCounter();
+    slides[i].scrollTop=0;
+  }
+  function nextSlide(){
+    const slides=getSlides(currentDay);
+    if(currentSlideIndex<slides.length-1)showSlide(currentSlideIndex+1);
+    else if(parseInt(currentDay)<4)showDay(String(parseInt(currentDay)+1));
+  }
+  function prevSlide(){
+    if(currentSlideIndex>0)showSlide(currentSlideIndex-1);
+    else if(parseInt(currentDay)>1)showDay(String(parseInt(currentDay)-1),function(){showSlide(getSlides(parseInt(currentDay)-1).length-1);});
+  }
+  function buildDots(){
+    const slides=getSlides(currentDay);
+    const container=document.getElementById('dots');
+    container.innerHTML='';
+    slides.forEach((_,i)=>{
+      const d=document.createElement('div');
+      d.className='dot'+(i===currentSlideIndex?' active':'');
+      d.onclick=()=>showSlide(i);
+      container.appendChild(d);
+    });
+  }
+  function updateCounter(){
+    const slides=getSlides(currentDay);
+    document.getElementById('counter').textContent=`Slide ${currentSlideIndex+1} of ${slides.length} · Day ${currentDay}`;
+  }
+  // Reveal
+  function reveal(btn){
+    const c=btn.nextElementSibling;
+    if(c&&c.classList.contains('reveal-content'))c.classList.toggle('show');
+  }
+  // Keyboard nav
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight')nextSlide();
+    if(e.key==='ArrowLeft')prevSlide();
+  });
+  // Timers
+  function startTimer(seconds,displayId,fillId,btn){
+    btn.disabled=true;btn.textContent='⏳ Running…';
+    let remaining=seconds;
+    const display=document.getElementById(displayId);
+    const fill=document.getElementById(fillId);
+    fill.style.width='0%';
+    const start=Date.now();
+    if(window['tm_'+displayId])clearInterval(window['tm_'+displayId]);
+    window['tm_'+displayId]=setInterval(()=>{
+      const elapsed=Math.floor((Date.now()-start)/1000);
+      remaining=seconds-elapsed;
+      if(remaining<=0){
+        clearInterval(window['tm_'+displayId]);
+        display.textContent="⏰ Time's up!";
+        fill.style.width='100%';
+        btn.disabled=false;btn.textContent='▶️ Restart Timer';
+        return;
+      }
+      const m=String(Math.floor(remaining/60)).padStart(2,'0');
+      const s=String(remaining%60).padStart(2,'0');
+      display.textContent=`${m}:${s}`;
+      fill.style.width=((elapsed/seconds)*100)+'%';
+    },250);
+  }
+  function resetTimer(displayId,fillId,btn,seconds){
+    if(window['tm_'+displayId])clearInterval(window['tm_'+displayId]);
+    const m=String(Math.floor(seconds/60)).padStart(2,'0');
+    const s=String(seconds%60).padStart(2,'0');
+    document.getElementById(displayId).textContent=`${m}:${s}`;
+    document.getElementById(fillId).style.width='0%';
+    btn.disabled=false;btn.textContent='▶️ Start Timer';
+  }
+  // Init
+  showDay('1');
+</script>
+</body>
+</html>
